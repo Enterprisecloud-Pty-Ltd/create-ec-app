@@ -81,7 +81,7 @@ try {
       `Missing lint protection: ${code} (${severity})`);
   }
   fs.writeFileSync(fixture, corrected);
-  execFileSync(process.execPath, [path.join(projectDir, "node_modules", "@typescript", "native", "bin", "tsc"), "-b"], {
+  execFileSync(process.execPath, [path.join(projectDir, "node_modules", "typescript-native", "bin", "tsc"), "-b"], {
     cwd: projectDir, stdio: "inherit",
   });
   const passing = lint();
