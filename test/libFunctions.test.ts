@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import fs from "fs-extra";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	applyLayer,
 	mergeJson,
@@ -203,10 +203,16 @@ describe("replaceTokensRecursively", () => {
 	it("skips files that cannot be read", async () => {
 		const rootDir = await makeTempDir();
 		const linkPath = path.join(rootDir, "missing-link.txt");
-		await fs.symlink(path.join(rootDir, "does-not-exist.txt"), linkPath);
-
-		await expect(
-			replaceTokensRecursively(rootDir, { APP_NAME: "demo" }),
-		).resolves.toBeUndefined();
+		await fs.writeFile(linkPath, "{{APP_NAME}}");
+		const readFile = vi.spyOn(fs, "readFile").mockRejectedValueOnce(
+			Object.assign(new Error("Read denied"), { code: "EACCES" }),
+		);
+		try {
+			await expect(
+				replaceTokensRecursively(rootDir, { APP_NAME: "demo" }),
+			).resolves.toBeUndefined();
+		} finally {
+			readFile.mockRestore();
+		}
 	});
 });

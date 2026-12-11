@@ -1,11 +1,11 @@
 {
 	"allowScripts": {
-		"@progress/kendo-licensing@1.11.3": true
+		"@progress/kendo-licensing@1.13.1": true
 	},
 	"dependencies": {
-		"@progress/kendo-licensing": "^1.11.3",
-		"@progress/kendo-react-buttons": "^16.2.0",
-		"@progress/kendo-react-popup": "^16.2.0",
-		"@progress/kendo-theme-fluent": "^14.6.1"
+		"@progress/kendo-licensing": "^1.13.1",
+		"@progress/kendo-react-buttons": "^18.0.0",
+		"@progress/kendo-react-popup": "^18.0.0",
+		"@progress/kendo-theme-fluent": "^14.11.1"
 	}
 }

@@ -33,7 +33,12 @@ process.exit(17);
 			const child = spawnSync(process.execPath, [path.join(repoRoot, "scripts", script)], {
 				cwd: rootDir,
 				encoding: "utf8",
-				env: { ...process.env, npm_execpath: npmCli, NPM_INVOCATION_PATH: invocationPath },
+				env: {
+					...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== "npm_execpath")),
+					npm_execpath: npmCli,
+					NPM_INVOCATION_PATH: invocationPath,
+				},
+				timeout: 5000,
 			});
 
 			expect(child.error).toBeUndefined();

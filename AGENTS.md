@@ -135,3 +135,10 @@ Add a dated entry for material tooling or agent-workflow changes. Record what ch
 - Added `@types/xrm` to the standalone PCF wrapper because its TypeScript configuration explicitly loads those ambient types and the source webresource is not required to provide them.
 - Made the unreadable-directory regression POSIX-specific because Windows does not implement POSIX mode-bit denial. The cross-platform missing, non-directory, containment, and source-preservation tests remain active everywhere.
 - Bounded alias resolution at the filesystem root so unavailable Windows drives and UNC shares fail clearly instead of looping indefinitely.
+
+### 2026-12-11 — Refresh dependencies on active main
+
+- Updated the CLI and layered app dependencies, keeping upstream PCF safety, packed-package checks, neutral theme, zero-warning lint, and lifecycle-script approvals. Refreshed shadcn source with pinned CLI 4.24.1, cn 0.5.2 and Recharts 3.11.3. Kendo Buttons/Popup move together to 18.0.0 with Fluent 14.11.1; Vitest/coverage move together to 5.1.2.
+- Pinned Oxlint 1.97.0 with engine 7.0.2009. Renamed the stable compiler alias to `typescript-native`, including editor and lint-fixture compiler paths, to avoid typescript-eslint's [preview-only optional peer](https://registry.npmjs.org/@typescript-eslint/typescript-estree/8.75.0). Retained the TypeScript 6.0.2 API alias and PCF TypeScript 5.9.3; revisit only on released stable API/loader support and passing dependency/build/lint checks. See [tooling.md](docs/tooling.md) for sources and conditions.
+- Made permission-error fixtures portable and filtered inherited npm entrypoint keys case-insensitively in subprocess tests on Windows. File-symlink integration still runs when the OS permits it; EPERM skips only that integration. Coverage thresholds remain 100%.
+- Node 26.15.0 Windows check passes: 148 tests, one privilege-dependent skip, 100% coverage; packed scaffold smoke passes. Generated-matrix verification is recorded in [handover.md](docs/handover.md). No main merge, release or live deployment is part of this change.

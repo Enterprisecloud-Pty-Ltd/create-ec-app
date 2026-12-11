@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import fs from "fs-extra";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	generatePcfFromExistingWebresource,
 	resolvePathAliases,
@@ -429,7 +429,7 @@ describe("generatePcfFromExistingWebresource", () => {
 		);
 	});
 
-	it.skipIf(process.platform === "win32")(
+	it(
 		"rejects an unreadable layer before mutating source or generated output",
 		async () => {
 			const projectDir = await makeBuiltWebresource();
@@ -443,7 +443,13 @@ describe("generatePcfFromExistingWebresource", () => {
 			const appBefore = await fs.readFile(appPath, "utf8");
 			const outputSentinel = path.join(first.outputDir, "keep.txt");
 			await fs.writeFile(outputSentinel, "keep generated output");
-			await fs.chmod(layerDir, 0o000);
+			const readDirectory = fs.readdir;
+			const readdir = vi.spyOn(fs, "readdir").mockImplementation((candidate, ...options) => {
+				if (candidate === layerDir) {
+					throw Object.assign(new Error("Read denied"), { code: "EACCES" });
+				}
+				return readDirectory(candidate, ...options);
+			});
 			try {
 				await expect(
 					generatePcfFromExistingWebresource({
@@ -453,7 +459,7 @@ describe("generatePcfFromExistingWebresource", () => {
 					}),
 				).rejects.toThrow("PCF layer directory is not readable");
 			} finally {
-				await fs.chmod(layerDir, 0o755);
+				readdir.mockRestore();
 			}
 
 			await expect(fs.readFile(appPath, "utf8")).resolves.toBe(appBefore);

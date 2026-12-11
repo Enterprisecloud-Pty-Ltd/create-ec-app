@@ -111,3 +111,8 @@ Keep dated entries for material changes to this app's tooling or agent instructi
 - Updated Oxlint to 1.86.0 with its required `oxlint-tsgolint` 7.0.2003 engine. Both dependencies use exact versions and must be reviewed together.
 - Updated Query to 5.104.1 and design-system lint to 0.2.0. The shadcn snapshot uses CLI 4.21.1 and `cn` 0.4.0; Kendo templates use 16.1.0 and the Code Apps SDK uses 1.5.0.
 - The generator's CI tracks the latest Node LTS and Current releases alongside Node 22. The October runtime baseline is Node 24.21.0 LTS and Node 26.10.0 Current. TypeScript 7.0.2 and its TypeScript 6 API alias remain separate from PCF's TypeScript 5.9.3 compiler.
+
+### 2026-12-11 — Inherited dependency refresh
+
+- Updated app dependencies and the shadcn snapshot; preserved design-system lint, host authentication, neutral theme and PCF isolation.
+- Renamed the stable TypeScript compiler alias to `typescript-native` to avoid a preview-only optional peer. The TypeScript 6 API and PCF TypeScript 5.9 exceptions remain; see `docs/tooling.md` for sources and recheck conditions.

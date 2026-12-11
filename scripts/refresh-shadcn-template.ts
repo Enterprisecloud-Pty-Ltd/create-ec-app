@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import fs from "fs-extra";
 import { localizeShadcnPortals } from "../src/portalContainers.ts";
 
-const SHADCN_CLI_VERSION = "4.21.1";
-const CN_VERSION = "0.4.0";
-const RECHARTS_VERSION = "3.10.1";
+const SHADCN_CLI_VERSION = "4.24.1";
+const CN_VERSION = "0.5.2";
+const RECHARTS_VERSION = "3.11.3";
 const npmCli = process.env.npm_execpath;
 if (!npmCli) {
 	throw new Error("Run this script with npm run refresh:shadcn-template.");
@@ -23,8 +23,8 @@ const SHADCN_UTILS_TEMPLATE = `export { cn } from "cn";\n`;
 const FALLBACK_DEPENDENCY_VERSIONS: Record<string, string> = {
 	"class-variance-authority": "0.7.1",
 	cn: CN_VERSION,
-	"lucide-react": "1.52.0",
-	"radix-ui": "1.6.7",
+	"lucide-react": "1.90.0",
+	"radix-ui": "1.8.4",
 	recharts: RECHARTS_VERSION,
 	shadcn: SHADCN_CLI_VERSION,
 };
