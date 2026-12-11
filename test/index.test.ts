@@ -331,13 +331,20 @@ describe("CLI helper functions", () => {
 		expect(isMainModule(moduleFile, moduleFile)).toBe(true);
 	});
 
-	it("detects CLI entrypoint execution through an npm bin symlink", async () => {
+	it("detects CLI entrypoint execution through an npm bin symlink", async (context) => {
 		const rootDir = await makeTempDir();
 		const moduleFile = path.join(rootDir, "index.js");
 		const binLink = path.join(rootDir, "create-ec-app");
 
 		await fs.writeFile(moduleFile, "");
-		await fs.symlink(moduleFile, binLink);
+		try {
+			await fs.symlink(moduleFile, binLink);
+		} catch (error) {
+			if (process.platform === "win32" && (error as NodeJS.ErrnoException).code === "EPERM") {
+				context.skip("Windows file symlink privilege is unavailable");
+			}
+			throw error;
+		}
 
 		expect(isMainModule(binLink, moduleFile)).toBe(true);
 	});
@@ -485,7 +492,7 @@ describe("scaffoldProject", () => {
 			path.join(rootDir, "power-pages-kendo", "package.json"),
 		);
 		expect(packageJson.allowScripts).toEqual({
-			"@progress/kendo-licensing@1.11.3": true,
+			"@progress/kendo-licensing@1.13.1": true,
 		});
 
 		const agents = await fs.readFile(
@@ -518,7 +525,7 @@ describe("scaffoldProject", () => {
 			const generated = await fs.readJson(path.join(rootDir, "combined-app", "package.json"));
 			expect(generated.description).toBe("combined-app combination");
 			expect(generated.scripts.dev).toBe("combination-dev");
-			expect(generated.dependencies["@progress/kendo-react-buttons"]).toBe("^16.2.0");
+			expect(generated.dependencies["@progress/kendo-react-buttons"]).toBe("^18.0.0");
 		} finally {
 			if (originalPatch === undefined) await fs.remove(patchPath);
 			else await fs.writeFile(patchPath, originalPatch);
@@ -602,7 +609,7 @@ describe("scaffoldProject", () => {
 			path.join(rootDir, "git-demo", "package.json"),
 		);
 		expect(packageJson.allowScripts).toEqual({
-			"@progress/kendo-licensing@1.11.3": true,
+			"@progress/kendo-licensing@1.13.1": true,
 			"keytar@7.9.0": true,
 		});
 	});

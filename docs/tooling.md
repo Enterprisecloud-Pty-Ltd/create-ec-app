@@ -1,8 +1,8 @@
 # Tooling and maintenance
 
-The generated apps use TypeScript **7.0.2** and Oxlint **1.88.0**, with the matching type-aware engine **oxlint-tsgolint 7.0.2004**. The October 2026 refresh targets [Node 24.21.0 LTS and Node 26.10.0 Current](https://nodejs.org/en/about/previous-releases). Linux CI tracks `lts/*` and `node`, and retains `22.x` for the existing Node 22.14 compatibility floor. The release job uses the latest LTS.
+The generated apps use TypeScript **7.0.2** and Oxlint **1.97.0**, with the matching type-aware engine **oxlint-tsgolint 7.0.2009**. The October 2026 refresh targets [Node 24.21.0 LTS and Node 26.10.0 Current](https://nodejs.org/en/about/previous-releases). Linux CI tracks `lts/*` and `node`, and retains `22.x` for the existing Node 22.14 compatibility floor. The release job uses the latest LTS.
 
-Keep Oxlint and `oxlint-tsgolint` pinned as a compatible pair in the root and base template. [Oxlint 1.88.0](https://www.npmjs.com/package/oxlint/v/1.88.0) requires `oxlint-tsgolint >=7.0.2003`; both pins now meet that contract. Review and update both pins together, following the [engine releases](https://github.com/oxc-project/tsgolint/releases).
+Keep Oxlint and `oxlint-tsgolint` pinned as a compatible pair in the root and base template. [Oxlint 1.97.0](https://www.npmjs.com/package/oxlint/v/1.97.0) requires `oxlint-tsgolint >=7.0.2008`; both pins now meet that contract. Review and update both pins together, following the [engine releases](https://github.com/oxc-project/tsgolint/releases).
 
 The local `.mise.toml` selects Node 24.21.0. Run `mise trust` and `mise install`, then prefix the repository commands below with `mise exec --`. To verify Current explicitly, use `mise exec node@26.10.0 --`.
 
@@ -26,15 +26,15 @@ Commit the generated application's `package-lock.json`. Use `npm ci` in applicat
 
 ## Editor setup
 
-Install the workspace recommendations: **Oxc** (`oxc.oxc-vscode`) and **TypeScript Native Preview** (`TypeScriptTeam.native-preview`, also used for stable TypeScript 7). Workspace settings select `node_modules/@typescript/native`, enable TypeScript 7, and use Oxc fixes on explicit saves. ESLint editor diagnostics are disabled for this workspace because Oxlint runs its lint rules.
+Install the workspace recommendations: **Oxc** (`oxc.oxc-vscode`) and **TypeScript Native Preview** (`TypeScriptTeam.native-preview`, also used for stable TypeScript 7). Workspace settings select `node_modules/typescript-native`, enable TypeScript 7, and use Oxc fixes on explicit saves. ESLint editor diagnostics are disabled for this workspace because Oxlint runs its lint rules.
 
 If using another editor, select the local TypeScript 7 language server and Oxlint; the npm commands remain the authoritative checks. The supplied workspace settings and recommendations can be committed; other personal VS Code files remain ignored.
 
 ## Why there are two TypeScript packages
 
-`@typescript/native` is an npm alias for stable `typescript@7.0.2`; it provides the `tsc` command used by builds. `typescript` is an alias for Microsoft's `@typescript/typescript6@6.0.2` compatibility package; it provides the older JavaScript API required by TanStack's lint dependencies and a separate `tsc6` command. Application compilation uses **7**, not the compatibility compiler.
+`typescript-native` is an npm alias for stable `typescript@7.0.2`; it provides the `tsc` command used by builds. `typescript` is an alias for Microsoft's `@typescript/typescript6@6.0.2` compatibility package; it provides the older JavaScript API required by TanStack's lint dependencies and a separate `tsc6` command. Application compilation uses **7**, not the compatibility compiler.
 
-This follows [Microsoft's side-by-side installation guidance](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60). It avoids forced peer resolution. Check the setup with `npx tsc --version` and `npm ls typescript @typescript/native`.
+This follows [Microsoft's side-by-side installation guidance](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60). It avoids forced peer resolution. Check the setup with `npx tsc --version` and `npm ls typescript typescript-native`.
 
 ## Rules retained during the migration
 
@@ -46,7 +46,7 @@ The first shadcn policy is deliberately narrow. Layout utilities remain valid on
 
 Vendored `src/components/ui/**` and `src/hooks/use-mobile.ts` remain excluded from lint, matching the previous policy. They are still typechecked and bundled. The generated `pcf/` directory has its own tooling.
 
-The design-system plugin is `@shadcn/lint` 0.2.1. The shadcn snapshot uses CLI 4.21.1 and `cn` 0.4.0; the linter reads the project's class grammar without a fallback warning. `@shadcn/lint` 0.2.1 still depends on `cn` 0.4.0. The refresh script preserves the reviewed `cn` and Recharts pins after registry generation and launches npm through its JavaScript entrypoint on macOS and Windows.
+The design-system plugin is `@shadcn/lint` 0.2.5. The shadcn snapshot uses CLI 4.24.1 and `cn` 0.5.2; the linter reads the project's class grammar without a fallback warning. `@shadcn/lint` 0.2.5 still depends on `cn` 0.4.0. The refresh script preserves the reviewed `cn` and Recharts pins after registry generation and launches npm through its JavaScript entrypoint on macOS and Windows.
 
 ## Maintaining the setup
 
@@ -61,11 +61,11 @@ Generated PCF wrappers retain **TypeScript 5.9** and Microsoft's `pcf-scripts` b
 
 ## SWA CLI exception and install scripts
 
-Azure Static Web Apps CLI 2.0.10 is the latest stable release as of 2026-09-16. Its published dependencies still resolve `adm-zip@0.5.18` and `devcert@1.2.3` with `tmp@0.0.33`, which npm reports under four advisories. `npm audit fix --force` proposes downgrading the CLI to 1.1.3; do not use that downgrade or add transitive overrides. Recheck when Microsoft releases a newer stable CLI whose dependency tree removes these advisories.
+Azure Static Web Apps CLI 2.1.0 replaces the 2.0.10 September baseline. The following September findings are historical and must be rechecked against each generated app. Its published dependencies still resolve `adm-zip@0.5.18` and `devcert@1.2.3` with `tmp@0.0.33`, which npm reports under four advisories. `npm audit fix --force` proposes downgrading the CLI to 1.1.3; do not use that downgrade or add transitive overrides. Recheck when Microsoft releases a newer stable CLI whose dependency tree removes these advisories.
 
 On Node 26, SWA CLI 2.0.10 also emits `DEP0187` from its `start.ts` call to `fs.existsSync`; the emulator still starts and serves routing configuration. Recheck this warning with the next SWA CLI release.
 
-npm 11 blocks unreviewed dependency install scripts. Generated SWA apps approve `keytar@7.9.0`, which installs the native operating-system credential-store binding used by Azure authentication. Generated Kendo apps approve `@progress/kendo-licensing@1.11.3`, whose postinstall runs Telerik's license activation with `--ignore-no-license`. These approvals are exact-version entries in `allowScripts`; review and update them with the corresponding dependency instead of approving future versions broadly.
+npm 11 blocks unreviewed dependency install scripts. Generated SWA apps approve `keytar@7.9.0`, which installs the native operating-system credential-store binding used by Azure authentication. Generated Kendo apps approve `@progress/kendo-licensing@1.13.1`, whose postinstall runs Telerik's license activation with `--ignore-no-license`. These approvals are exact-version entries in `allowScripts`; review and update them with the corresponding dependency instead of approving future versions broadly.
 
 ## Repository checks and handover record
 
@@ -103,3 +103,11 @@ The generator only stays current if more than one person can operate every part 
 **Monitoring.** The generated build also runs every Monday on a schedule. A failure opens or updates an issue labelled `generated-build`; treat it as the signal that an upstream release broke the templates. Do not fix it by loosening lint rules or forcing peer resolution.
 
 **Not verifiable from CI.** Kendo license activation and live deployments to Dynamics, Power Pages, Static Web Apps, and Power Apps are exercised only by generating an app and deploying it. Do this once per quarter, or after any change to a target's auth or deployment output.
+
+## 2026-12-11 dependency review
+
+Updated the CLI and layered templates on the active main branch: Vitest/coverage 5.1.2, Oxlint 1.97.0 / engine 7.0.2009 (both exact pins), Query 5.108.7, Vite 8.4.2, Tailwind 4.3.5, Zustand 5.1.0, Power Apps SDK 1.6.1, SWA CLI 2.1.0, and Kendo Buttons/Popup 18.0.0 with Fluent theme 14.11.1. The shadcn 4.24.1 snapshot preserves the neutral theme and portal transforms, pins cn 0.5.2 and Recharts 3.11.3, and includes Shiki 4.6.1. The design-system linter is 0.2.5. See [Kendo releases](https://www.telerik.com/kendo-react-ui/components/changelogs/ui-for-react), [shadcn releases](https://ui.shadcn.com/docs/changelog), and [Vitest 5 migration](https://vitest.dev/guide/migration/).
+
+The stable compiler alias is now `typescript-native`. [typescript-eslint 8.75.0 metadata](https://registry.npmjs.org/@typescript-eslint/typescript-estree/8.75.0) uses `@typescript/native` as an optional peer requiring a TypeScript 7.1 preview; that conflicts with stable 7.0.2 under the old alias. Keep the TypeScript 6.0.2 JavaScript API alias, and reconsider when the lint dependencies support stable native APIs. Verify clean installation, compiler dependency trees, editor settings, and all lint fixtures before removing the compatibility package.
+
+PCF stays on Microsoft 1.51.1 / TypeScript 5.9.3: the [published build package](https://registry.npmjs.org/pcf-scripts/1.51.1) still peers TypeScript 4/5. Revisit on a released compatible Microsoft loader/toolchain and passing builds/lints of both wrappers. Semantic-release stays on 25.0.9 because [26.0.2 requires Node >=26.13](https://registry.npmjs.org/semantic-release/26.0.2), outside the current LTS release-runner policy. Revisit that major with an explicit Node/release-policy change.

@@ -4,7 +4,7 @@ This template contains committed shadcn component source.
 
 Generated with:
 
-- shadcn CLI: 4.21.1
+- shadcn CLI: 4.24.1
 - style: radix-nova
 - base color: neutral
 - Tailwind: v4

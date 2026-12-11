@@ -90,7 +90,7 @@ try {
 				assert.equal(deployedConfig.navigationFallback.rewrite, "/index.html");
 			}
 			execFileSync(process.execPath, [npmCli, "run", "lint", "--", "--max-warnings", "0"], { cwd: projectDir, stdio: "inherit" });
-			execFileSync(process.execPath, [npmCli, "ls", "typescript", "@typescript/native"], { cwd: projectDir, stdio: "inherit" });
+			execFileSync(process.execPath, [npmCli, "ls", "typescript", "typescript-native"], { cwd: projectDir, stdio: "inherit" });
 			if (target === "webresource") {
 				const pcfDir = path.join(tempRoot, `pcf-${ui}`);
 				execFileSync(process.execPath, [cliPath, "--pcf-dir", projectDir,

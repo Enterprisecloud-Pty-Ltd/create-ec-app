@@ -1,5 +1,12 @@
 # Maintainer handover
 
+## 2026-12-11 refresh
+
+The December dependency update targets the active upstream main. See [tooling.md](tooling.md#2026-12-11-dependency-review) for current versions, compiler alias changes and upstream recheck conditions. All earlier dated validation and audit counts below describe their historical snapshots.
+
+Local Node 26.15.0 on Windows passes CLI typecheck/lint and 148 unit tests with 100% coverage. One file-symlink integration is skipped only when Windows returns EPERM. Read-error and directory-error preservation tests now inject permission failures on every platform; the subprocess launcher test removes inherited npm entrypoint keys case-insensitively and has a child timeout. Packed scaffold smoke passes with 174 files. The generated matrix is being rerun on this exact upstream-based change. Paid Kendo license validation and live host deployment remain unverified.
+
+
 The 2026-10-15 refresh applies the open Dependabot updates and the compatible releases that superseded them. The repository's `.mise.toml` selects Node 24.21.0 LTS; CI tracks `lts/*` and `node` with `check-latest: true`, plus `22.x` for the existing compatibility floor. The release job uses LTS. Live host evidence from the September handover remains in a separate private report.
 
 Current direct pins: TypeScript 7.0.2 with the TypeScript 6.0.2 API alias, Oxlint 1.88.0 with `oxlint-tsgolint` 7.0.2004, Vite 8.3.4, React 19.3.1, Query 5.104.3, Vitest 5.0.4, PostCSS 8.5.30, KendoReact 16.2.0 with Fluent theme 14.6.1, and `@shadcn/lint` 0.2.1. The shadcn component snapshot remains CLI 4.21.1 and `cn` 0.4.0. PCF remains `pcf-scripts` 1.51.1 and TypeScript 5.9.3.
